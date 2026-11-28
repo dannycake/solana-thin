@@ -25,6 +25,11 @@
           "hash": "a3685e2eef253aa24d0b88703a60cfec4a3350f9cf8691c39e045efbe08e26b7",
           "validators": 659,
           "source": "bank snapshots from three nodes at slot 474,068,308, and the admission check"
+        },
+        "1099": {
+          "hash": "9cb550ac459449b2ce51ae9f062a1a84316b62c601f2b2b51cdbf90ee4826afb",
+          "validators": 659,
+          "source": "bank snapshots from three nodes at slots 474,641,949 to 474,642,149, and the admission check; 2,005 epoch 1099 certificates verified against it in the prover's day run"
         }
       }
     }
