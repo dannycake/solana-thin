@@ -6,7 +6,9 @@ files of one Agave release and to a few facts about mainnet. This checks both:
 
 1. Every Agave file the ledger cites: is it byte-identical between the pinned
    tag and the newest release? A change is not a bug, but each ledger row
-   citing that file has to be read again.
+   citing that file has to be read again. A newer release is reported even
+   when every cited file is identical, until its whole diff has been read
+   and it is listed in the ledger's `agave_checked`.
 2. Mainnet: is it still running the release line the ledger was written
    against, and are the feature gates the argument depends on still in the
    state it assumes?
@@ -150,7 +152,10 @@ def main() -> int:
                 if before != after:
                     what = "gone" if after is None else "changed"
                     moved.append(f"{path} {what}: reread ledger rows {', '.join(map(str, sorted(set(rows))))}")
-            moved.append(f"a newer release than {pinned} exists: {newest}")
+            if newest in ledger.get("agave_checked", []):
+                print(f"{newest} is listed in agave_checked: read and found not to move the ledger")
+            else:
+                moved.append(f"a newer release than {pinned} exists: {newest}")
         print(f"{len(files)} cited files checked")
 
         if "--no-mainnet" not in args:

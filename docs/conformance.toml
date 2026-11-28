@@ -21,6 +21,15 @@
 
 agave_tag = "v4.4.1"
 
+# Releases after agave_tag that were read and found not to move anything this
+# file stands on. scripts/tripwire.py still compares every cited file against
+# the newest release; it only stops reporting that a release listed here
+# exists. Add one only after reading its full diff from agave_tag.
+#   v4.4.2: every cited file identical. The rest is CI, audit ignores, an RPC
+#           endpoint put behind --full-rpc-api, TLS early data off in the TPU
+#           client, and vendored quinn crates; nothing a validator checks.
+agave_checked = ["v4.4.2"]
+
 [[premise]]
 id = "votes-follow-replay"
 text = "Validators vote for a block only after replaying it without error, and at most 20% of stake is Byzantine. So a block that dies in replay, or is never replayed, is never finalized."
