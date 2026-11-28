@@ -534,11 +534,12 @@ software around that.
    ([docs/PROVER.md](docs/PROVER.md)): it finds a block's certificate, fetches
    the block from validators by its certified id, and serves
    `GET /proof/<signature>`, a mainnet block in a median four seconds at a
-   polite request rate, and it has crossed an epoch boundary live with both
-   sets pinned. What is missing is operation: provers run by several parties
-   so that a client can ask more than one, a soak longer than an afternoon,
-   and a way to keep proofs for longer than validators keep blocks, which
-   today means asking while the block is hours old.
+   polite request rate. It has crossed two epoch boundaries live and run a
+   day of steady requests, proving every block up to a day old and about two
+   in three at two days. What is missing is operation: provers run by several
+   parties so that a client can ask more than one, and a way to keep proofs
+   for longer than validators keep blocks, which today means asking within a
+   day or two.
 3. **Bindings that ship.** The WebAssembly module is on npm as `solana-thin`
    and the Swift binding is a Swift package; these, the Kotlin/Android binding
    and the iPhone all verify a mainnet proof on their platforms

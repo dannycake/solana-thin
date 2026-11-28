@@ -148,9 +148,10 @@ written anywhere. Validators answer any key.
 A block's shreds are kept so that the next proof from the same block costs
 no fetch. When the directory passes its cap, the oldest blocks go first and
 the proofs built from them stay. Proofs and certificates may take half the
-cap; past that the oldest of those go too. A mainnet block is about 0.9 MB
-on disk and a proof about 20 KB, so the default cap holds about a thousand
-blocks, and the half of it that proofs may take about 25,000 of them.
+cap; past that the oldest of those go too. Over a day of mainnet requests a
+block averaged 0.5 to 0.6 MB on disk and a proof about 20 KB, so the default
+cap of 1 GiB held 1,650 to 1,950 blocks, and the half of it that proofs may
+take would hold about 25,000 of them.
 
 ## Being a guest
 
@@ -209,31 +210,66 @@ verified in a separate process holding the proof, the set file and nothing
 else. 24 of 24, about one second each, 199 requests a proof, 1,992 bytes a
 proof.
 
-**How long a block stays fetchable** was measured before the prover existed,
-by asking mainnet validators for slots of known age (`docs/NOTES.md`). It is
-a slope, not a cliff:
+**A day of requests** (2026-11-27 18:06 to 2026-11-28 18:01 UTC, 23.9 hours,
+epochs 1095 to 1099 pinned). One `prover serve` with default settings on a
+home connection, and a driver asking it about one mainnet transaction every
+20 seconds: half of them fresh, four in ten from blocks of a chosen age up
+to 90 hours, the rest repeats and second transactions from a block already
+held. Every proof served was verified by `verify_proof` in a process of its
+own.
 
-| Age of the slot | Validators that still hold it |
+| | |
 |---|---|
-| 2 hours | 95% |
-| 4 to 9 hours | about 40% |
-| 22 hours | 17% |
-| 36 hours | 3% |
+| Requests | 4,232; 3,915 proofs, 317 refusals, no crash or restart |
+| Proofs refused by the verifier | 0 of 3,915 |
+| Fresh blocks (seconds old) | 2,136 of 2,136; 3.7 s median, 7.0 s at the 95th percentile |
+| Blocks 1 to 24 hours old | 932 of 932; median time rising from 3.7 s to 5.5 s |
+| A proof that needed a fetch | 4.2 s median, 12.5 s at the 95th percentile |
+| A proof already held, or built from a block already held | 5 ms median, 54 ms at most |
+| Requests to validators a fetched proof | 542 median, 992 at the 95th percentile |
+| Proof size | 2.9 to 65.7 KB, median 21.6 KB |
+| Certificates | 3,902 fast, 13 slow; 3,510 for the block itself, the rest through 1 to 11 parent links |
+| Memory | 19 to 36 MB resident, 43 MB at its peak; 27 threads and 5 or 6 open files throughout |
+| Store | reached its 1 GiB cap after 11 hours and held it from then on |
 
-The prover asks up to 32 peers whether they hold a block before it gives
-up. By these figures a day-old block is nearly always found, from fewer
-holders and so more slowly, and a block of a day and a half about two times
-in three. That is arithmetic, not a measurement: the prover's own live runs
-fetched blocks under an hour old.
+The run crossed the epoch 1098 to 1099 boundary (slot 474,768,000); the
+first epoch 1099 proof was served at 01:28 UTC. Every one of the 44 requests within 3,000 slots of it was proven
+with a fast certificate, and the 2,005 proofs of epoch 1099 blocks verified
+against the epoch 1099 set that had been built and pinned before the
+boundary. The two slowest answers, 323 seconds for one proof and 61 seconds
+for one `/health`, came while the host itself stalled for six minutes under
+memory pressure, along with every other process on it.
+
+**How long a block stays fetchable**, from the same run:
+
+| Age of the block | Proven |
+|---|---|
+| up to 24 hours | 100% (125 of 125 at 24 hours) |
+| 30 hours | 94% |
+| 36 hours | 89% |
+| 48 hours | 64% |
+| 60 hours | 42% |
+| 72 hours | 32% |
+| 90 hours | 27% |
+
+Past a day the median time grows to 9 to 13 seconds and the 95th percentile
+to about 30, because fewer of the peers asked still hold the block. Of the
+refusals, about six in ten are `no holder` (none of the 32 peers asked had
+the block) and four in ten `no certificate` (the footers of the slots after
+it, where its certificate is carried, could not be fetched either). Both are
+the same pruning, met at the block or at the slots after it. A measurement
+of the validators themselves, made before the prover existed
+(`docs/NOTES.md`), found 17% of them still holding a 22-hour-old slot and 3%
+a 36-hour-old one: asking 32 is what turns those few holders into a proof.
 
 ## Limits
 
 These are stated, not solved.
 
 - **It proves recent transactions on demand.** A proof can be built while
-  validators still hold the block, which is hours for most of them and a day
-  or two for a few. After that only a proof that was already built and kept
-  can be served.
+  validators still hold the block: every block up to a day old in a day's
+  run, about two in three at two days, about a quarter at four. After that
+  only a proof that was already built and kept can be served.
 - **It is not an archive or a mirror.** It keeps what it was asked for, up
   to a cap, and drops the oldest. It does not follow the chain.
 - **Unstaked clients are served last.** A validator under load answers

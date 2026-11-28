@@ -623,12 +623,14 @@ the same as none existing.
    reading the set themselves every epoch, and a published place for the file.
    The one code path not yet run on real data is the shared-key rank map,
    which no mainnet epoch seen so far has needed.
-2. **Run the prover for longer than an afternoon.** It is built
-   (`docs/PROVER.md`), measured on 20 fresh mainnet blocks and across the
-   1097-to-1098 epoch boundary, where both epochs' sets and the boundary's
-   slow certificates verified (64 of 64 blocks, before and after). Still to
-   see live: old blocks near the end of what validators keep, and a day of
-   steady requests rather than an afternoon's.
+2. **Run the prover for longer than an afternoon** — done. A day of
+   requests against mainnet (2026-11-27/28, `docs/PROVER.md`): 3,915 proofs,
+   every one verified, no crash, memory flat at 19 to 36 MB, the store held
+   at its cap, and the 1098-to-1099 epoch boundary crossed with the next
+   set pinned ahead of time. Every block up to a day old was proven; about
+   two in three at two days and a quarter at four, the rest refused because
+   no peer asked still held the block or the slots after it. Keeping proofs
+   for longer than that needs someone to ask while the block is still held.
 3. **Outside review.** Post to the Solana developer forum and ask Anza or
    Firedancer engineers to check the certificate and block id handling. The
    three protocol asks in `DESIGN.md` are a natural thread.
