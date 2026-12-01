@@ -12,7 +12,7 @@ publish = false
 default-run = "uniffi-bindgen"
 
 [dependencies]
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
 # For `describe-interface`. All three are in the generator already.
 uniffi_bindgen = "0.32"
 anyhow = "1"
